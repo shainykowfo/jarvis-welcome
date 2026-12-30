@@ -105,7 +105,7 @@ class Ear1:
 class Reader:
     """The speech model. Loaded when two claps sound and dropped after a quiet minute, so it takes no memory the rest of the day."""
     HOLD = 60
-    def __init__(self, folder, threads=2): self.d = pathlib.Path(folder); self.n = threads; self.rec = None; self.used = 0.; self.lock = threading.Lock(); self.keep = False
+    def __init__(self, folder, threads=4): self.d = pathlib.Path(folder); self.n = threads; self.rec = None; self.used = 0.; self.lock = threading.Lock(); self.keep = False
     def ready(self): return self.rec is not None
     def load(self):
         with self.lock:
@@ -146,7 +146,7 @@ class Wake:
         if st == 2 and e.n < 4: return False
         text, d = self.hear(e); before, self.last[ear] = self.last[ear], (self.t[ear], text)
         if self.t[ear] - before[0] < 4 and not hit(text, self.listen): text = before[1] + " " + text      # "Wake up!" … a pause … "Daddy's home": the two halves may be heard separately
-        self.due[ear] = self.t[ear] + max(.35 if e.n < 40 else 1.2, min(.8, 2.5 * d)); ok = hit(text, self.listen)
+        self.due[ear] = self.t[ear] + max(.35 if e.n < 40 else 1.2, min(2., 1.3 * len(self.ears) * d)); ok = hit(text, self.listen)      # reading both ears must take less time than the sound itself, or the listener falls behind and loses the phrase
         if ok:                                                   # a clap is louder than the voice; a key or mouse click is quieter
             r = max(self.loud[i] / (float(np.abs(np.concatenate(list(self.ears[i].ring)[-max(8, min(30, self.ears[i].n)):])).max()) + 1e-6) for i, g in enumerate(gap) if 1.5 <= g <= ARMED); self.ratio = r; ok = r >= .7
         self.log("ear", ear, "heard:", text, "→", "yes" if ok else "no")

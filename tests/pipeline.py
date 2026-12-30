@@ -9,7 +9,7 @@ main.ear.start(); time.sleep(2)
 x = load(sys.argv[1]); x = x / np.abs(x).max() * .1; c = clap(.03, .15); print("claps", len(c) / 16000, "s"); y = np.concatenate([np.zeros(16000), c, np.zeros(9600), x, np.zeros(32000)]).astype(np.float32); y = y + noise(len(y), .0005)
 said = 1 + len(c) / 16000 + .6 + len(x) / 16000; t0 = time.time()
 for i in range(0, len(y) - 1600, 1600):
-    main.ear.put(0, (np.clip(y[i:i + 1600], -1, 1) * 32767).astype(np.int16).tobytes(), .1); time.sleep(max(0, t0 + (i + 1600) / 16000 - time.time()))
+    b = (np.clip(y[i:i + 1600], -1, 1) * 32767).astype(np.int16).tobytes(); [main.ear.put(n, b, .1) for n in (0, 1)]; time.sleep(max(0, t0 + (i + 1600) / 16000 - time.time()))
 t = time.time()
 while not got and time.time() - t < 12 and not main.ear.heard: time.sleep(.05)
 print("microphone in use by:", calls.who(set()) or "nobody"); print("FIRED" if got else "blocked: " + main.ear.blocked if main.ear.heard < 0 else "missed", got and f"{got[0] - t0 - said:.2f} s after the phrase", "| scene warm:", main.stage.phase())

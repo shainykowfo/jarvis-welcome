@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+- The phrase is no longer lost when the computer is busy: the speech model loads ahead of time and both ears keep up with the sound.
+
 ## 1.0.2
 
 - The update button is at the top of the window and in the tray menu, and turns gold when there is a new version.

@@ -21,7 +21,7 @@ async function update() {
 }
 async function install() {
   try { await updater.downloadUpdate(); } catch { return { error: true }; }
-  await call('POST', 'cmd', { do: 'quit' }); setTimeout(() => updater.quitAndInstall(false, true), 1200); return { ok: true };          // the listener lets go of its files first
+  started = Infinity; await call('POST', 'cmd', { do: 'quit' }); setTimeout(() => updater.quitAndInstall(false, true), 1200); return { ok: true };          // the listener lets go of its files first
 }
 function open() {
   if (win) { if (win.isMinimized()) win.restore(); win.show(); return win.focus(); }

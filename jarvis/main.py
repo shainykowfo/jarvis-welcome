@@ -153,7 +153,11 @@ class Ear(threading.Thread):
         self.s = []; self.level = 0.; self.ok = False
     def empty(self):
         while not self.q.empty(): self.q.get_nowait()
-    def clapped(self): self.claps = time.time(); stage.claps()
+    def warm(self):
+        """The speech model takes seconds to load: start while the claps are still sounding or the window is open."""
+        if self.reader and not self.reader.ready() and models.ready(): threading.Thread(target=self.reader.load, daemon=True).start()
+        elif self.reader: self.reader.used = time.time()
+    def clapped(self): self.claps = time.time(); self.warm(); stage.claps()
     def run(self):
         from .wake import Reader, Wake
         try: me = ctypes.c_void_p(-1); k.SetPriorityClass(me, 0x8000); st = (ctypes.c_ulong * 3)(1, 1, 0); k.SetProcessInformation(me, 4, ctypes.byref(st), ctypes.sizeof(st))        # no Windows power throttling for a program without a window
@@ -166,7 +170,7 @@ class Ear(threading.Thread):
             try:
                 if not self.s: self.open(); wk.reset(); self.ok = True; said = False; log("listening, ears:", len(self.s))
                 n, b, came = self.q.get(timeout=5); wk.listen = CFG["listen"]; self.reader.keep = CFG["always_ready"]
-                if time.time() - came > 4 and time.time() - loaded > 8:       # the computer hung: an old phrase must not start the scene half a minute later
+                if time.time() - came > 10 and time.time() - loaded > 8:       # the computer hung: an old phrase must not start the scene half a minute later
                     log(f"{time.time() - came:.0f} s behind, listening anew"); self.empty(); wk.reset(); continue
                 was = self.reader.ready(); yes = wk.feed(b, n)
                 if not was and self.reader.ready(): loaded = time.time()      # the model took a few seconds to load; the sound meanwhile waited in the queue
@@ -204,6 +208,7 @@ def background():
             try: look_for_update() and icon and icon.notify(t("update_ready").format(v=newer["version"]), "Jarvis Welcome")
             except Exception as e: log("update check:", type(e).__name__)
         screens.note()
+        if (CFG["always_ready"] or control.window_open()) and not ear.paused: ear.warm()
         try: stage.keep()
         except Exception as e: log("warm-up:", type(e).__name__, str(e)[:120])
         time.sleep(2)

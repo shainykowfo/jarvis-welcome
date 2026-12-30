@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- A new app icon in the same style as the other apps.
+
 ## 1.0.0
 
 The first public version.

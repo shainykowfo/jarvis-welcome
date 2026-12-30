@@ -1,0 +1,20 @@
+// The hall around the sphere: dome ribs with running light and a round equalizer on the floor that lives on music and voice.
+import * as THREE from 'three';
+const TAU = Math.PI * 2;
+export function hall(rnd) {
+  const g = new THREE.Group(), U = { t: { value: 0 }, a: { value: 0 }, w: { value: 0 }, v: { value: 0 }, on: { value: 0 }, d: { value: 1 } }, add = { transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide };
+  /* dome ribs: only the back half, the front must not cover the scene */
+  const pos = [], st = [], ix = [], RIB = 22, SEG = 48; for (let i = 0; i < RIB; i++) { const az = Math.PI * (1 + (i + .5) / RIB), hw = i % 4 === 1 ? .10 : .035, base = pos.length / 3; for (let j = 0; j <= SEG; j++) { const s = j / SEG, el = s * 1.32, r = 17.5 * Math.pow(Math.cos(el * .98), .55), y = -.4 + 15.5 * Math.sin(el); for (const e of [-1, 1]) { pos.push(Math.cos(az) * r - Math.sin(az) * hw * e, y, Math.sin(az) * r + Math.cos(az) * hw * e); st.push(s, i, e, hw); } if (j < SEG) { const b = base + j * 2; ix.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); } } }
+  const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); rg.setAttribute('s', new THREE.Float32BufferAttribute(st, 4)); rg.setIndex(ix);
+  const ribs = new THREE.Mesh(rg, new THREE.ShaderMaterial({ ...add, uniforms: U, vertexShader: 'attribute vec4 s;varying vec4 q;void main(){q=s;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `uniform float t,a,w,v,on,d;varying vec4 q;void main(){float up=smoothstep(on*1.25-.18,on*1.25-.3,q.x),front=exp(-pow((q.x-on*1.25+.2)*9.,2.))*step(on,.98),h=fract(sin(q.y*12.99)*43758.5);float pul=exp(-pow((fract(q.x*1.1-t*(.10+.08*h)-h)-.5)*9.,2.)),tick=step(.72,fract(q.x*46.))*step(.06,q.w);vec3 ice=vec3(.30,.62,.90),amb=vec3(1.,.50,.16);vec3 c=mix(ice,amb,w*(.25+.75*pul)*step(.5,h));gl_FragColor=vec4(c*((.055+.05*tick+pul*(.16+v*.35))*up+front*.9)*(1.-smoothstep(.72,1.,q.x))*a*d,1.);}` })); ribs.renderOrder = -2; ribs.frustumCulled = false; g.add(ribs);
+  /* equalizer: 180 bars, dimmed in front so they do not fight the subtitles */
+  const N = 180, bx = new THREE.BoxGeometry(1, 1, 1); bx.translate(0, .5, 0); const ig = new THREE.InstancedBufferGeometry(); ig.index = bx.index; ig.setAttribute('position', bx.attributes.position); ig.setAttribute('normal', bx.attributes.normal); ig.setAttribute('i', new THREE.InstancedBufferAttribute(new Float32Array([...Array(N).keys()]), 1)); ig.instanceCount = N;
+  const lv = new Float32Array(32), eq = new THREE.Mesh(ig, new THREE.ShaderMaterial({ ...add, side: THREE.FrontSide, uniforms: { ...U, l: { value: lv } }, vertexShader: `uniform float l[32];uniform float t,on;attribute float i;varying float h,y,f;void main(){float u=i/${N}.,m=abs(u*2.-1.),x=m*30.99;int k=int(x);float a=mix(l[k],l[k+1>31?31:k+1],fract(x)),an=-1.5708+u*6.28318;h=a;y=position.y;float r=8.3,H=.06+a*2.7;f=smoothstep(.75,-.1,sin(an))*smoothstep(0.,1.,on*1.6-abs(cos(an))*.5);
+      vec3 p=vec3(position.x*.045,position.y*H,position.z*.10);p=vec3(cos(an)*r,0.,sin(an)*r)+vec3(p.x*-sin(an)+p.z*cos(an),p.y,p.x*cos(an)+p.z*sin(an));gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
+    fragmentShader: 'uniform float a,w;varying float h,y,f;void main(){vec3 c=mix(vec3(.20,.50,.80),mix(vec3(1.,.36,.06),vec3(1.,.82,.45),y*h),w*smoothstep(.06,.30,h));gl_FragColor=vec4(c*(.10+.95*y*y*(.25+h)+smoothstep(.96,1.,y)*.6)*f*a*.62,1.);}' })); eq.renderOrder = -1.5; eq.frustumCulled = false; g.add(eq);
+  return { g, tick(t, a, dim, warm, voice, on, bins, beat) {
+    U.t.value = t; U.a.value = a; U.d.value = dim; U.w.value = warm; U.v.value = voice; U.on.value = on;
+    for (let k = 0; k < 32; k++) { const real = bins ? (bins[2 + k * 2] || 0) / 255 : 0, fake = beat > 0 ? beat * (.35 + .65 * Math.abs(Math.sin(k * 2.7 + Math.floor(t * 7.5) * 1.9))) * (1 - k / 46) : 0, idle = .035 + .03 * Math.sin(t * 1.7 + k * .6), q = Math.max(real * .95, fake, idle); lv[k] += (q - lv[k]) * (q > lv[k] ? .5 : .13); }
+  } };
+}

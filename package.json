@@ -1,0 +1,33 @@
+{
+  "name": "jarvis-welcome",
+  "productName": "Jarvis Welcome",
+  "version": "1.0.0",
+  "description": "Clap twice, say the line, and your screens welcome you home",
+  "main": "scene/main.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shainykowfo/jarvis-welcome.git"
+  },
+  "author": "Vlad Ekert",
+  "license": "MIT",
+  "scripts": {
+    "bundle": "esbuild scene/src/scene.mjs --bundle --minify --format=iife --outfile=scene/bundle.js",
+    "listener": "pyinstaller --noconfirm --distpath build/listener --workpath build/pyi tools/listener.spec",
+    "dist": "npm run bundle && npm run listener && npm run version_file && electron-builder --win --publish never",
+    "test": "python -X utf8 -m unittest discover -s tests -p \"test_*.py\" && node tests/locales.test.mjs",
+    "version_file": "node -p \"JSON.stringify({version:require('./package.json').version})\" > build/version.json"
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2"
+  },
+  "devDependencies": {
+    "@fontsource-variable/geologica": "^5.3.1",
+    "d3-geo": "^3.1.2",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.0.12",
+    "esbuild": "^0.24.0",
+    "three": "^0.170.0",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  }
+}

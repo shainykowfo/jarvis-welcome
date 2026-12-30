@@ -1,0 +1,11 @@
+# Changelog
+
+## 1.0.0
+
+The first public version.
+
+- Two claps and "Wake up, daddy's home" or "Просыпайся, папочка вернулся" open the scene.
+- A window behind the tray icon: live microphone level, all settings, and the scene on a button.
+- English and Russian everywhere, with a recorded English voice.
+- Weather, time, computer and headlines in the scene.
+- Updates from the window.

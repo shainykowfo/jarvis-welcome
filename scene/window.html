@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Jarvis Welcome</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<link rel="stylesheet" href="window.css">
+<div id="bar">Jarvis Welcome</div>
+<main>
+  <section id="live">
+    <canvas id="reactor"></canvas>
+    <p id="status" role="status"></p>
+    <ol id="steps"><li id="s1"><span data-t="claps"></span></li><li id="s2"><span data-t="say"></span><q id="phrase"></q></li></ol>
+    <div id="model" hidden><h2 data-t="model_title"></h2><p data-t="model_text"></p><div class="track"><i id="fill"></i></div><p id="mstep"></p><button id="get" class="main" data-t="model_get"></button></div>
+    <button id="play" class="main" data-t="play"></button><button id="restart" class="main" data-t="restart" hidden></button><small data-t="esc"></small>
+  </section>
+  <section id="set">
+    <div class="row"><b data-t="language"></b><div class="seg" data-key="lang"><button data-v="en">English</button><button data-v="ru" data-t="russian"></button></div></div>
+    <div class="row"><b data-t="listen"></b><div class="seg" data-key="listen"><button data-v="en">English</button><button data-v="ru" data-t="russian"></button><button data-v="both" data-t="both"></button></div></div>
+    <div class="row"><label for="city"><b data-t="city"></b><em data-t="city_hint"></em></label><div class="pick"><input id="city" autocomplete="off" spellcheck="false" maxlength="60"><ul id="found" hidden></ul></div></div>
+    <div class="row"><b data-t="music"></b><button class="sw" role="switch" data-key="music"></button></div>
+    <div class="row" id="songrow"><label for="song"><b data-t="song"></b><em id="songnote" data-t="song_hint"></em></label><input id="song" autocomplete="off" spellcheck="false" placeholder="https://youtu.be/…"></div>
+    <div class="row"><b data-t="news"></b><button class="sw" role="switch" data-key="news"></button></div>
+    <div class="row"><span><b data-t="calls"></b><em data-t="calls_hint"></em></span><button class="sw" role="switch" data-key="quiet_in_calls"></button></div>
+    <div class="row"><span><b data-t="always"></b><em data-t="always_hint"></em></span><button class="sw" role="switch" data-key="always_ready"></button></div>
+    <div class="row"><b data-t="autostart"></b><button class="sw" role="switch" data-key="autostart"></button></div>
+    <footer><span id="ver"></span><button id="upd"></button><p data-t="tray_note"></p></footer>
+  </section>
+</main>
+<script src="window.js"></script></html>

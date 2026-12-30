@@ -1,0 +1,10 @@
+sherpa-onnx==2.0.4
+numpy==2.6.0
+sounddevice==0.5.6
+soundfile==0.14.0
+pystray==0.19.5
+pillow==13.0.0
+pycaw==20260927
+comtypes==1.5.1
+psutil==7.2.2
+pyinstaller==6.22.3

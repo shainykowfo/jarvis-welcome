@@ -1,0 +1,23 @@
+{
+ "openers": [
+  ["any", "Welcome home, sir. Two claps, and the whole room comes alive. I do admire your restraint."],
+  ["any", "Welcome home, sir. Lights, music, reactor. Most people simply use a switch."],
+  ["any", "Good to hear you, sir. I believe the neighbours heard you as well."],
+  ["any", "Welcome back, sir. I kept everything running. You may take the credit, as usual."],
+  ["morning", "Good morning, sir. You are up, I am on. So far, it's a draw."],
+  ["evening", "Good evening, sir. Most people are finishing their day. You, I assume, are just getting started."],
+  ["night", "Welcome back, sir. Sensible people are asleep. Fortunately, they are not in charge of progress."],
+  ["short", "Back already, sir? I barely had time to look busy."]
+ ],
+ "systems": [
+  "All systems are online. The reactor is stable, and so am I.",
+  "Everything is up and running. I checked twice, purely for the drama.",
+  "Power is at one hundred percent. Modesty remains at zero."
+ ],
+ "closers": [
+  "The room is yours, sir.",
+  "Whenever you are ready, sir. Do try to surprise me.",
+  "That is all, sir. Please hold the applause. Clapping starts me again."
+ ],
+ "special": { "locked": "The screen is locked, sir. I would open it myself, but Windows does not trust me." }
+}

@@ -1,0 +1,27 @@
+appId: io.github.shainykowfo.jarvis-welcome
+productName: Jarvis Welcome
+directories: { output: dist }
+files:
+  - scene/**/*
+  - "!scene/src/**"
+  - package.json
+asar: true
+electronLanguages: [en-US, ru]
+extraResources:
+  - { from: build/listener/listener, to: listener }
+  - { from: voice, to: voice }
+  - { from: locales, to: locales }
+  - { from: scene/assets/chime.wav, to: sounds/chime.wav }
+  - { from: build/version.json, to: version.json }
+  - { from: LICENSE, to: LICENSE.txt }
+  - { from: THIRD_PARTY.md, to: THIRD_PARTY.md }
+win:
+  target: [{ target: nsis, arch: [x64] }]
+  icon: scene/assets/jarvis.ico
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  include: tools/installer.nsh
+  artifactName: Jarvis-Welcome-Setup-${version}.${ext}
+publish: { provider: github, owner: shainykowfo, repo: jarvis-welcome }

@@ -1,0 +1,48 @@
+/* Geologica (OFL): one typeface for everything; its SHRP axis cuts the corners of letters, like on an instrument */
+@font-face{font-family:G;src:url(assets/fonts/geologica-cyrillic-full-normal.woff2) format("woff2");font-weight:100 900;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:G;src:url(assets/fonts/geologica-latin-full-normal.woff2) format("woff2");font-weight:100 900;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+:root{--ink:#010305;--text:#fff1dc;--gold:#ffb35a;--ember:#c98a55;--red:#ff6a48;--ice:#9fdcff;--u:1px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:transparent;cursor:none;user-select:none}
+body{font:300 calc(28*var(--u))/1.4 G,"Segoe UI",sans-serif;font-variation-settings:"SHRP" 100;color:var(--text);font-variant-numeric:lining-nums}
+#stage{position:fixed;inset:0;background:var(--ink);opacity:0}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse 62% 78% at 50% 48%,transparent 40%,rgba(1,3,5,.72) 100%),linear-gradient(to top,rgba(1,3,5,.86),transparent 24%)}
+/* the text stands on two planes turned towards the sphere */
+#left,#right{position:absolute;top:11%;bottom:20%;width:calc(590*var(--u));display:flex;flex-direction:column;justify-content:space-between}
+#left{left:5.6%;transform:perspective(1500px) rotateY(calc(13deg + var(--tilt,0deg)));transform-origin:0 50%}
+#right{right:5.6%;transform:perspective(1500px) rotateY(calc(-13deg + var(--tilt,0deg)));transform-origin:100% 50%}
+.p{opacity:0}.p.on{opacity:1}
+h2{font-weight:240;font-size:calc(72*var(--u));line-height:1.06;letter-spacing:-.022em;text-wrap:balance}
+.p p{margin-top:calc(16*var(--u));color:var(--ember);max-width:26em}
+.p ul{list-style:none}
+.w{display:inline-block}
+#pc h2{font-size:calc(58*var(--u))}
+#clock h2{font-variant-numeric:tabular-nums lining-nums}
+#news li{font-weight:270;font-size:calc(32*var(--u));line-height:1.24;letter-spacing:-.008em;margin-bottom:calc(20*var(--u));color:var(--ember);text-wrap:balance}
+#news li:first-child{font-size:calc(50*var(--u));line-height:1.12;letter-spacing:-.018em;font-weight:240;color:var(--text)}
+/* speech: the word being said is hot and bold, the said one cools. A hidden copy holds the width so the line does not tremble */
+#sub{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);width:min(calc(1240*var(--u)),58%);text-align:center;font-size:calc(47*var(--u));line-height:1.26;letter-spacing:-.012em;text-wrap:balance;text-shadow:0 0 30px var(--ink),0 0 10px var(--ink)}
+#sub i{display:inline-grid;font-style:normal;font-weight:260;opacity:0;color:var(--text);transform:translateY(.16em);transition:opacity .14s linear,transform .3s cubic-bezier(.16,1,.3,1),color .7s linear,font-weight .28s ease-out}
+#sub i::after{content:attr(data-w);height:0;visibility:hidden;overflow:hidden;font-weight:480}
+#sub i.on{opacity:1;transform:none;font-weight:480;color:#ffd08a}
+#sub i.was{font-weight:260;color:#e9cfae}
+/* second screen */
+#sys{position:absolute;opacity:0;bottom:8%;transition:opacity .8s}#sys.on{opacity:1}
+#sys ul{list-style:none}
+#sys{text-align:right}#sys li{color:var(--ember);font-size:calc(21*var(--u));line-height:1.62}#sys b{color:var(--text);font-weight:380}#sys .ice b{color:var(--ice)}
+#time{position:absolute;opacity:0;left:50%;top:46%;transform:translate(-50%,-50%);font-weight:180;font-size:calc(104*var(--u));letter-spacing:-.045em;font-variant-numeric:tabular-nums lining-nums;line-height:1}
+#stage.in{-webkit-mask-image:radial-gradient(circle at var(--x) var(--y),#000 var(--r),transparent calc(var(--r) + 3vmax));mask-image:radial-gradient(circle at var(--x) var(--y),#000 var(--r),transparent calc(var(--r) + 3vmax))}
+#wave.ice{background:radial-gradient(circle at var(--x) var(--y),transparent calc(var(--r) - 9vmax),rgba(60,150,255,.22) calc(var(--r) - 2vmax),rgba(225,245,255,.95) calc(var(--r) + 1vmax),rgba(70,165,255,.4) calc(var(--r) + 2.6vmax),transparent calc(var(--r) + 10vmax))}
+#spark.ice{background:linear-gradient(to top,#fff,rgba(130,210,255,.75) 12%,rgba(40,130,255,0));filter:drop-shadow(0 0 18px rgba(90,180,255,.95))}
+@property --r{syntax:"<length>";inherits:false;initial-value:-60px}
+#stage.open{-webkit-mask-image:radial-gradient(circle at var(--x,50%) var(--y,46%),transparent var(--r),#000 calc(var(--r) + 7vmax));mask-image:radial-gradient(circle at var(--x,50%) var(--y,46%),transparent var(--r),#000 calc(var(--r) + 7vmax))}
+#wave{position:fixed;inset:0;opacity:0;pointer-events:none;background:radial-gradient(circle at var(--x,50%) var(--y,46%),transparent calc(var(--r) - 5vmax),rgba(255,130,30,.18) var(--r),rgba(255,214,150,.95) calc(var(--r) + 3.4vmax),rgba(255,130,30,.35) calc(var(--r) + 5vmax),transparent calc(var(--r) + 15vmax))}
+#spark{position:fixed;left:50%;top:0;width:10px;height:46vh;opacity:0;pointer-events:none;transform:translate(-50%,-100%);background:linear-gradient(to top,#fff6df,rgba(255,170,70,.7) 12%,rgba(255,110,20,0));border-radius:6px;filter:drop-shadow(0 0 18px rgba(255,150,50,.9))}
+.side #left,.side #right,.side #gl,.side #sub{display:none}
+.main #sys,.main #time,.solo #time,.solo #sys{display:none}
+.side #sys{right:6%}
+.solo #left,.solo #right{width:calc(430*var(--u));top:6%;bottom:24%}.solo #left{left:3.4%}.solo #right{right:3.4%}
+/* hologram corners around the player: the player is a window of its own, nothing covers it */
+#tv{--g:calc(13*var(--u));--c:linear-gradient(var(--gold) 0 0);position:absolute;opacity:0;left:calc(5vw - var(--g));bottom:calc(16.5vh - var(--g));width:calc(37vh + 2*var(--g));height:calc(20.81vh + 2*var(--g));background:var(--c) 0 0/26px 2px,var(--c) 0 0/2px 26px,var(--c) 100% 0/26px 2px,var(--c) 100% 0/2px 26px,var(--c) 0 100%/26px 2px,var(--c) 0 100%/2px 26px,var(--c) 100% 100%/26px 2px,var(--c) 100% 100%/2px 26px;background-repeat:no-repeat;box-shadow:0 0 calc(60*var(--u)) rgba(255,140,40,.20);transform:scale(1.25);transition:opacity .5s,transform .9s cubic-bezier(.16,1,.3,1)}
+#tv.on{opacity:1;transform:none}.main #tv{display:none}.solo #tv{left:calc(3.4vw - var(--g));bottom:calc(10.5vh - var(--g))}

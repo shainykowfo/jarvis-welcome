@@ -1,0 +1,9 @@
+.venv/
+node_modules/
+__pycache__/
+build/
+dist/
+models/
+runtime/
+*.log
+tests/audio/

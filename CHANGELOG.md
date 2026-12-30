@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+
+- German: the window, the tray, the scene, the voice and the headlines. Pick **German** in the window.
+- New wake phrase: "Wach auf, Daddy ist zuhause".
+
 ## 1.0.3
 
 - The phrase is no longer lost when the computer is busy: the speech model loads ahead of time and both ears keep up with the sound.

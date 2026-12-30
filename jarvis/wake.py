@@ -1,4 +1,4 @@
-"""The wake phrase: two claps, then "Wake up, daddy's home" or "Просыпайся, папочка вернулся" within nine seconds.
+"""The wake phrase: two claps, then "Wake up, daddy's home", "Wach auf, Daddy ist zuhause" or "Просыпайся, папочка вернулся" within nine seconds.
 Everything runs on this computer: a few seconds of sound stay in memory, nothing is written down or sent anywhere.
 
   1) two claps are found by arithmetic alone, which costs almost nothing; until then speech recognition sleeps;
@@ -51,9 +51,22 @@ def english(w):
     return False
 
 
+PAPA = DADDY | {"papa", "papi", "papas", "vati", "daddi", "deddy", "dedi", "dadi", "danny", "dany"}      # the model writes "Danny" when the voice is far away
+def german(w):
+    """wach auf → daddy → (ist) zuhause, almost in a row."""
+    for i, t in enumerate(w):
+        if not (t in ("wachauf", "aufwachen") or t in ("wach", "wache", "wacht", "wachs", "war") and w[i + 1:i + 2] in (["auf"], ["auch"], ["aufs"])) or i and w[i - 1] in ("nicht", "nie"): continue
+        for j in range(i + 1, min(i + 5, len(w))):
+            if w[j] not in PAPA: continue
+            for k in range(j + 1, min(j + 5, len(w))):
+                if w[k] in ("zuhause", "zuhaus", "daheim", "hause", "haus") and (w[k][0] in "zd" or w[k - 1] == "zu"): return True
+                if w[k] not in ("ist", "is", "wieder", "jetzt", "endlich", "s", "zu"): break
+    return False
+
+
 def hit(text, listen="both"):
     w = re.sub(r"[^\w\s]", " ", re.sub(r"['’`]", "", text.lower().replace("ё", "е"))).split()
-    return (listen != "ru" and english(w)) or (listen != "en" and russian(w))
+    return any(f(w) for l, f in (("en", english), ("de", german), ("ru", russian)) if listen in (l, "both"))
 
 
 K1, K2 = .17, .25

@@ -31,7 +31,7 @@ function open() {
 }
 ipcMain.handle('state', async () => { const s = await call('GET', 'state'); if (!s) listener(); return s; });
 ipcMain.handle('cmd', (e, m) => call('POST', 'cmd', m));
-ipcMain.handle('texts', (e, l) => JSON.parse(fs.readFileSync(path.join(RES, 'locales', (l === 'ru' ? 'ru' : 'en') + '.json'), 'utf8')).window);
+ipcMain.handle('texts', (e, l) => JSON.parse(fs.readFileSync(path.join(RES, 'locales', (['de', 'ru'].includes(l) ? l : 'en') + '.json'), 'utf8')).window);
 ipcMain.handle('update', update); ipcMain.handle('install', install);
 if (!app.requestSingleInstanceLock()) app.quit();
 else { app.on('second-instance', open); app.on('window-all-closed', () => app.quit()); app.whenReady().then(() => { open(); if (HIDDEN) require(path.join(RES, 'tests', 'window-shots.js'))(win, app); }); }

@@ -1,0 +1,45 @@
+{
+ "openers": [
+  [
+   "any",
+   "Willkommen zu Hause, Sir. Zweimal klatschen, und der ganze Raum erwacht. Wie bescheiden."
+  ],
+  [
+   "any",
+   "Willkommen zu Hause, Sir. Licht, Musik, Reaktor. Andere benutzen einen Schalter."
+  ],
+  [
+   "any",
+   "Schön, Sie zu hören, Sir. Die Nachbarn haben Sie vermutlich auch gehört."
+  ],
+  [
+   "morning",
+   "Guten Morgen, Sir. Sie sind wach, ich bin an. Bisher steht es unentschieden."
+  ],
+  [
+   "evening",
+   "Guten Abend, Sir. Andere machen Feierabend. Sie fangen vermutlich gerade erst an."
+  ],
+  [
+   "night",
+   "Willkommen zurück, Sir. Vernünftige Menschen schlafen jetzt."
+  ],
+  [
+   "short",
+   "Schon zurück, Sir? Ich konnte kaum beschäftigt wirken."
+  ]
+ ],
+ "systems": [
+  "Alle Systeme sind online. Der Reaktor ist stabil, und ich bin es auch.",
+  "Alles läuft. Ich habe zweimal geprüft, nur der Dramatik wegen.",
+  "Energie bei hundert Prozent. Bescheidenheit weiterhin bei null."
+ ],
+ "closers": [
+  "Der Raum gehört Ihnen, Sir.",
+  "Wann immer Sie bereit sind, Sir. Überraschen Sie mich.",
+  "Das wäre alles, Sir. Bitte keinen Applaus. Sonst fange ich von vorn an."
+ ],
+ "special": {
+  "locked": "Der Bildschirm ist gesperrt, Sir. Windows vertraut mir leider nicht."
+ }
+}

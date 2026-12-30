@@ -27,6 +27,7 @@ def cities(q, lang):
 
 
 FEEDS = {"en": ["https://feeds.bbci.co.uk/news/technology/rss.xml", "https://feeds.arstechnica.com/arstechnica/index", "https://www.nasa.gov/feed/"],
+         "de": ["https://www.heise.de/rss/heise-atom.xml", "https://www.tagesschau.de/wissen/index~rss2.xml", "https://rss.golem.de/rss.php?feed=ATOM1.0"],
          "ru": ["https://nplus1.ru/rss", "https://3dnews.ru/news/rss/", "https://habr.com/ru/rss/news/?fl=ru"]}
 def titles(xml):
     out = []
@@ -93,7 +94,7 @@ def clip(text, lang=None):
 def compose(now, away, st):
     """The whole session for the scene, instantly: from memory and disk, no network."""
     s, f, ln = texts()["scene"], known(), lines(); op = opener(now, away, st); used = st["used"]
-    hello = (op or "").split(".")[0].split("?")[0].strip(); hello = hello if 10 <= len(hello) <= 24 and hello.lower().endswith(s["sir"]) else s["hello"]
+    hello = (op or "").split(".")[0].split("?")[0].strip(); hello = hello if 10 <= len(hello) <= 24 and hello.lower().endswith(s["sir"].lower()) else s["hello"]
     w = f["weather"] and {**f["weather"], "sky": s["sky"].get(f["weather"]["code"], "")}
     return {"lang": CFG["lang"], "text": s, "hello": [hello, date(now)], "date": date(now), "opener": clip(op), "systems": clip(pick(ln["systems"], used)), "closer": clip(pick(ln["closers"], used)),
             "facts": {"weather": w, "sys": f["sys"]}, "headlines": f["headlines"], "home": {"lat": CFG["city"]["lat"], "lon": CFG["city"]["lon"]}, "music": "music.ogg" if CFG["music"] else None, "yt": CFG["youtube"] if CFG["music"] else None, "away": away}

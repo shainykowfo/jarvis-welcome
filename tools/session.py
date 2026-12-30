@@ -1,4 +1,4 @@
-"""Write a session for a look at the scene without the microphone: python -m tools.session <folder> [en|ru]"""
+"""Write a session for a look at the scene without the microphone: python -m tools.session <folder> [en|de|ru]"""
 import datetime as dt, pathlib, sys
 from jarvis import brain
 from jarvis.config import CFG

@@ -4,13 +4,13 @@
 
 Come home, clap twice, say "Wake up, daddy's home". The screens light up, a reactor assembles itself, music starts, and a dry British butler reports that everything is running.
 
-**[Download](https://github.com/shainykowfo/jarvis-welcome/releases/latest)** · Windows 10/11 · free, MIT · English and Russian
+**[Download](https://github.com/shainykowfo/jarvis-welcome/releases/latest)** · Windows 10/11 · free, MIT · English, German and Russian
 
 ## What it does
 
 ![Weather, time, memory and headlines around the sphere](docs/panels.webp)
 
-- **It waits for two claps and a sentence.** Either one alone does nothing, so applause on TV stays harmless. English and Russian both work: "Просыпайся, папочка вернулся" opens the same show.
+- **It waits for two claps and a sentence.** Either one alone does nothing, so applause on TV stays harmless. English, German and Russian all work: "Wach auf, Daddy ist zuhause" or "Просыпайся, папочка вернулся" opens the same show.
 - **It wakes the screens.** If they went dark while you were out, they come back on first.
 - **It is one continuous scene.** Metal parts fly in and lock into a reactor. It bursts, the sparks spell the greeting, and a sphere is born from them. All of it runs live on your graphics card, on every monitor you have.
 - **It talks.** Openers, status lines and closers change every time and follow the hour. Subtitles light up word by word.
@@ -25,7 +25,7 @@ Click the tray icon to open it. The reactor moves with your microphone, so you c
 
 | Setting | What it changes |
 |---|---|
-| Wake phrase | English, Russian or both |
+| Wake phrase | English, German, Russian or any of them |
 | City | Weather, and the place the globe turns to |
 | Your own song | A YouTube link instead of the built-in theme |
 | Stay quiet during calls | No scene while another app uses the microphone |
@@ -58,6 +58,7 @@ Measured on synthetic voices with simulated distance, echo and noise, claps incl
 | | Fired |
 |---|---|
 | English phrase, 24 recordings in 6 conditions | 139 of 144 |
+| German phrase, 8 recordings in 6 conditions | 47 of 48 |
 | Russian phrase, 7 recordings in 6 conditions | 42 of 42 |
 | Other sentences after two claps | 0 of 104 |
 

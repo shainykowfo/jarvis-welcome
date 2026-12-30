@@ -4,7 +4,7 @@ from .paths import DATA, RES, load, save
 
 FILE = DATA / "config.json"
 DEFAULTS = {
-    "lang": "en",                       # interface, voice, news: en | ru
+    "lang": "en",                       # interface, voice, news: en | de | ru
     "listen": "both",                   # wake phrase: en | ru | both
     "city": {"name": "London", "lat": 51.5085, "lon": -0.1257},
     "music": True, "youtube": None,     # {"id", "volume"} — played by the official YouTube player
@@ -22,8 +22,8 @@ def youtube_id(link):
 
 def change(key, value):
     """Set one setting from the window. Returns False when the value makes no sense."""
-    if key == "lang" and value in ("en", "ru"): CFG[key] = value
-    elif key == "listen" and value in ("en", "ru", "both"): CFG[key] = value
+    if key == "lang" and value in ("en", "de", "ru"): CFG[key] = value
+    elif key == "listen" and value in ("en", "de", "ru", "both"): CFG[key] = value
     elif key in ("music", "news", "always_ready", "quiet_in_calls") and isinstance(value, bool): CFG[key] = value
     elif key == "city" and isinstance(value, dict):
         try: CFG[key] = {"name": str(value["name"])[:60], "lat": max(-90., min(90., float(value["lat"]))), "lon": max(-180., min(180., float(value["lon"])))}

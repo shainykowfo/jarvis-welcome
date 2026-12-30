@@ -12,7 +12,7 @@ function draw() {
   $('#steps').hidden = !has; $('#model').hidden = !on || has;
   if (!on) return;
   $('#s1').classList.toggle('hot', !!S.claps && S.claps < 9); $('#s2').classList.toggle('hot', !!S.heard && S.heard < 4);
-  put('#phrase', (c.listen === 'both' ? ['en', 'ru'].filter(l => l === lang) : [c.listen]).map(l => T('phrase_' + l)).join('\n'));
+  put('#phrase', (c.listen === 'both' ? ['en', 'de', 'ru'].filter(l => l === lang) : [c.listen]).map(l => T('phrase_' + l)).join('\n'));
   if (!has) { $('#fill').style.width = m.progress * 100 + '%'; put('#mstep', m.error || (m.step ? `${T(m.step)} ${Math.round(m.progress * 100)} %` : '')); $('#get').hidden = !!m.step; put('#get', T(m.error ? 'retry' : 'model_get')); }
   all('.seg').forEach(s => s.querySelectorAll('button').forEach(b => { const v = c[s.dataset.key] === b.dataset.v; b.classList.toggle('on', v); b.setAttribute('aria-pressed', v); }));
   all('.sw').forEach(b => { b.setAttribute('aria-checked', b.dataset.key === 'autostart' ? S.autostart : c[b.dataset.key]); b.setAttribute('aria-label', b.parentElement.querySelector('b').textContent); });

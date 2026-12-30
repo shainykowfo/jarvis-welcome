@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- The update button is at the top of the window and in the tray menu, and turns gold when there is a new version.
+
 ## 1.0.1
 
 - A new app icon in the same style as the other apps.

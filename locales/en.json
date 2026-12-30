@@ -5,6 +5,8 @@
   "tray_open": "Open",
   "tray_play": "Play the scene",
   "tray_listen": "Listen",
+  "tray_update": "Update to {v}",
+  "tray_look": "Check for updates",
   "tray_quit": "Quit",
   "update_ready": "Version {v} is ready to install. Open the window to update."
  },

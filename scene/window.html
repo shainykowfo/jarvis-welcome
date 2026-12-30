@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><title>Jarvis Welcome</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
 <link rel="stylesheet" href="window.css">
-<div id="bar">Jarvis Welcome</div>
+<div id="bar"><span>Jarvis Welcome</span><span id="ver"></span><button id="upd"></button></div>
 <main>
   <section id="live">
     <canvas id="reactor"></canvas>
@@ -20,7 +20,7 @@
     <div class="row"><span><b data-t="calls"></b><em data-t="calls_hint"></em></span><button class="sw" role="switch" data-key="quiet_in_calls"></button></div>
     <div class="row"><span><b data-t="always"></b><em data-t="always_hint"></em></span><button class="sw" role="switch" data-key="always_ready"></button></div>
     <div class="row"><b data-t="autostart"></b><button class="sw" role="switch" data-key="autostart"></button></div>
-    <footer><span id="ver"></span><button id="upd"></button><p data-t="tray_note"></p></footer>
+    <footer><p data-t="tray_note"></p></footer>
   </section>
 </main>
 <script src="window.js"></script></html>

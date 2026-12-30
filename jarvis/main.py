@@ -249,6 +249,7 @@ def tray():
     global icon
     import pystray; M = pystray.MenuItem
     icon = pystray.Icon("jarvis-welcome", reactor(True), title(), pystray.Menu(M(lambda _: t("tray_open"), lambda *_: window(), default=True), M(lambda _: t("tray_play"), lambda *_: show(sound=False)),
+        M(lambda _: t("tray_update").format(v=newer["version"]) if newer["version"] else t("tray_look"), lambda *_: window()),
         M(lambda _: t("tray_listen"), lambda *_: pause(not ear.paused), checked=lambda _: not ear.paused), pystray.Menu.SEPARATOR, M(lambda _: t("tray_quit"), lambda *_: leave())))
     icon.run()
 

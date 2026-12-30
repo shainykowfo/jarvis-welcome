@@ -1,7 +1,7 @@
 {
   "name": "jarvis-welcome",
   "productName": "Jarvis Welcome",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Clap twice, say the line, and your screens welcome you home",
   "main": "scene/main.js",
   "repository": {

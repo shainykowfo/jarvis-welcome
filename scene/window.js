@@ -20,7 +20,7 @@ function draw() {
   if (document.activeElement !== $('#song')) $('#song').value = c.youtube ? 'https://youtu.be/' + c.youtube.id : '';
   $('#songrow').classList.toggle('off', !c.music); put('#ver', T('version', { v: S.version }));
   if (upd.step === 'look' && S.update) upd = { step: 'update', v: S.update };
-  put('#upd', T(upd.step, upd)); $('#upd').disabled = ['looking', 'updating', 'installing', 'latest', 'dev'].includes(upd.step);
+  if (upd.step === 'update_error' && upd.at && Date.now() - upd.at > 6000) upd = { step: 'look' }; put('#upd', T(upd.step, upd)); $('#upd').classList.toggle('new', upd.step === 'update'); $('#upd').disabled = ['looking', 'updating', 'installing', 'latest', 'dev'].includes(upd.step);
 }
 async function poll() {
   const s = await J.state(); if (s) { S = s; misses = 0; if (s.settings.lang !== lang) await speak(s.settings.lang); } else { misses++; if (misses > 4) S = null; }
@@ -44,8 +44,11 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#found'
 $('#song').addEventListener('change', async () => { const v = $('#song').value.trim(), r = await send({ do: 'set', key: 'youtube', value: v || null }); $('#songnote').textContent = T(!v ? 'song_hint' : r && r.ok ? 'song_ok' : 'song_bad'); });
 $('#upd').onclick = async () => {
   if (upd.step === 'update') { const v = upd.v; upd = { step: 'updating', p: 0 }; J.progress(p => { if (upd.step === 'updating') upd.p = p; }); await J.update(); const r = await J.install(); upd = r.ok ? { step: 'installing' } : { step: 'update_error', v }; return; }
-  upd = { step: 'looking' }; const r = await J.update(); upd = r.dev ? { step: 'dev' } : r.error ? { step: 'update_error' } : r.version ? { step: 'update', v: r.version } : { step: 'latest' };
+  upd = { step: 'looking' }; const r = await J.update(); upd = r.dev ? { step: 'dev' } : r.error ? { step: 'update_error', at: Date.now() } : r.version ? { step: 'update', v: r.version } : { step: 'latest' };
 };
+
+// a new version shows up by itself when the window opens
+J.update().then(r => { if (upd.step === 'look' && r && r.version) upd = { step: 'update', v: r.version }; });
 
 // the reactor breathes with the microphone: ten coils light up with the level
 const cv = $('#reactor'), g = cv.getContext('2d'); let lv = 0, heat = 0, spin = 0, last = 0; const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;

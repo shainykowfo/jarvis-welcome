@@ -196,17 +196,18 @@ def look_for_update():
 
 
 def background():
-    facts = upd = 0.
+    facts = upd = 0.; told = ""
     while True:
         now = time.time()
         if now - facts > 1150 and not busy.is_set():
             facts = now
             try: brain.facts()
             except Exception as e: log("facts:", type(e).__name__)
-        if now - upd > 86400:
+        if now - upd > 10800:
             upd = now
-            try: look_for_update() and icon and icon.notify(t("update_ready").format(v=newer["version"]), "Jarvis Welcome")
+            try: told != look_for_update() and newer["version"] and icon and icon.notify(t("update_ready").format(v=newer["version"]), "Jarvis Welcome")
             except Exception as e: log("update check:", type(e).__name__)
+            told = newer["version"]
         screens.note()
         if (CFG["always_ready"] or control.window_open()) and not ear.paused: ear.warm()
         try: stage.keep()

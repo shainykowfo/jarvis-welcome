@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- The update button no longer gets stuck on "You have the latest version" while the window stays open. New versions show up on their own.
+
 ## 1.1.0
 
 - German: the window, the tray, the scene, the voice and the headlines. Pick **German** in the window.

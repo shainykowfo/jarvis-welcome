@@ -139,6 +139,7 @@
   "always_hint": "Antwortet schneller, braucht etwa 1,5 GB Speicher",
   "autostart": "Mit Windows starten",
   "autostart_mac": "Beim Anmelden starten",
+  "tray_note_mac": "Nach dem Schließen hört Jarvis in der Menüleiste weiter zu.",
   "version": "Version {v}",
   "latest": "Sie haben die neueste Version",
   "look": "Nach Updates suchen",

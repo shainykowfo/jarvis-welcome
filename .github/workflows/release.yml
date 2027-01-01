@@ -39,6 +39,12 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run dist:mac
+      - name: Two claps and the spoken phrase
+        if: matrix.arch == 'arm64'
+        run: |
+          npm run version_file; python -c "from jarvis import models; models.fetch(print); assert models.ready(), models.status"
+          say -v Samantha -o phrase.wav --data-format=LEI16@16000 "Wake up, daddy's home"
+          python -m tests.pipeline phrase.wav
       - uses: actions/upload-artifact@v4
         with: { name: "release-macos-${{ matrix.arch }}", path: dist/*.dmg }
       - run: bash scripts/smoke-macos.sh

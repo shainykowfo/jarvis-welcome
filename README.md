@@ -4,7 +4,7 @@
 
 Come home, clap twice, say "Wake up, daddy's home". The screens light up, a reactor assembles itself, music starts, and a dry British butler reports that everything is running.
 
-**[Download](https://github.com/shainykowfo/jarvis-welcome/releases/latest)** · Windows 10/11 · free, MIT · English, German and Russian
+**[Download](https://github.com/shainykowfo/jarvis-welcome/releases/latest)** · Windows 10/11 and macOS 13+ · free, MIT · English, German and Russian
 
 ## What it does
 
@@ -21,7 +21,7 @@ Come home, clap twice, say "Wake up, daddy's home". The screens light up, a reac
 
 ![The window: a live reactor on the left, settings on the right](docs/window.webp)
 
-Click the tray icon to open it. The reactor moves with your microphone, so you can see whether you are heard, and **Play the scene** shows everything without a single clap. The language switch changes the window, the tray, the scene, the voice and the news together.
+Click the tray icon (the menu bar icon on a Mac) to open it. The reactor moves with your microphone, so you can see whether you are heard, and **Play the scene** shows everything without a single clap. The language switch changes the window, the tray, the scene, the voice and the news together.
 
 | Setting | What it changes |
 |---|---|
@@ -30,17 +30,19 @@ Click the tray icon to open it. The reactor moves with your microphone, so you c
 | Your own song | A YouTube link instead of the built-in theme |
 | Stay quiet during calls | No scene while another app uses the microphone |
 | Always ready | Keeps the scene and the speech model loaded. Faster, about 1.5 GB of memory |
-| Start with Windows | Listens from the moment you sign in |
+| Start with Windows / Start at login | Listens from the moment you sign in |
 
 `Esc` or a click ends the scene.
 
 ## Install
 
-Run `Jarvis-Welcome-Setup-….exe` from [Releases](https://github.com/shainykowfo/jarvis-welcome/releases/latest). It installs for your user only and needs no administrator rights. The installer is not code-signed, so SmartScreen may warn you: **More info → Run anyway**.
+**Windows.** Run `Jarvis-Welcome-Setup-….exe` from [Releases](https://github.com/shainykowfo/jarvis-welcome/releases/latest). It installs for your user only and needs no administrator rights. The installer is not code-signed, so SmartScreen may warn you: **More info → Run anyway**.
+
+**Mac.** Take `…-macos-arm64.dmg` for an M-series Mac or `…-macos-x64.dmg` for an Intel one, and drag the app to Applications. It is not signed with a paid Apple certificate, so the first start is blocked: open **System Settings → Privacy & Security**, scroll down and press **Open Anyway**. Then allow the microphone. A Mac with a closed lid sleeps and cannot hear you.
 
 On the first start, press **Download** in the window. The speech model is 490 MB, comes from the official sherpa-onnx release and is checked before use.
 
-**Check for updates** in the window finds a new version, downloads it and installs it. Your settings stay.
+**Check for updates** in the window finds a new version, downloads it and installs it. On a Mac it opens the download page instead. Your settings stay.
 
 The Russian scene has subtitles but no recorded voice yet.
 
@@ -49,7 +51,7 @@ The Russian scene has subtitles but no recorded voice yet.
 - The microphone is processed on this computer. A few seconds of sound stay in memory and are never saved or sent.
 - Speech recognition starts only after two claps.
 - What goes out: your city's coordinates to Open-Meteo, plain requests to public news feeds, a version check on GitHub, and YouTube if you add a song.
-- **Listen** in the tray menu switches the microphone off completely.
+- **Listen** in the tray or menu bar menu switches the microphone off completely.
 
 ## How well it hears
 
@@ -80,7 +82,7 @@ npm run bundle
 .venv\Scripts\python listen.pyw --window
 ```
 
-`npm test` checks the phrase rules and that no Russian slips into the English version. `npm run dist` builds the installer.
+`npm test` checks the phrase rules and that no Russian slips into the English version. `npm run dist` builds the installer. On a Mac use `.venv/bin/` instead of `.venv\Scripts\` and `npm run dist:mac`.
 
 This is the first version. If something does not work, please [open an issue](https://github.com/shainykowfo/jarvis-welcome/issues).
 

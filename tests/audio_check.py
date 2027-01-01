@@ -2,11 +2,14 @@
 python -X utf8 tests/audio_check.py <folder with yes*/wake* and other recordings> [part/parts]"""
 import ctypes, glob, os, subprocess, sys, time
 import numpy as np
-ctypes.windll.kernel32.SetPriorityClass(ctypes.c_void_p(-1), 0x4000)
+if sys.platform == "win32": ctypes.windll.kernel32.SetPriorityClass(ctypes.c_void_p(-1), 0x4000)
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from jarvis import models, wake
 rng = np.random.default_rng(7)
-def load(f): return np.frombuffer(subprocess.run(["ffmpeg","-v","error","-i",f,"-ac","1","-ar","16000","-f","s16le","-"],capture_output=True).stdout,np.int16).astype(np.float32)
+def load(f):
+    import soundfile
+    if f.endswith(".wav") and soundfile.info(f).samplerate == 16000: return soundfile.read(f, dtype="int16", always_2d=True)[0][:, 0].astype(np.float32)
+    return np.frombuffer(subprocess.run(["ffmpeg","-v","error","-i",f,"-ac","1","-ar","16000","-f","s16le","-"],capture_output=True).stdout,np.int16).astype(np.float32)
 def noise(n, level):  # pink noise
     w=np.fft.rfft(rng.normal(size=n)); f=np.arange(len(w))+1.; y=np.fft.irfft(w/np.sqrt(f),n); return y/y.std()*level
 def room(x, level, wet=.4, rt=.45):

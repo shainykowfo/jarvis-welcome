@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0
+
+- Jarvis Welcome now runs on macOS 13 and newer, on Apple and Intel Macs. It lives in the menu bar.
+
 ## 1.1.1
 
 - The update button no longer gets stuck on "You have the latest version" while the window stays open. New versions show up on their own.

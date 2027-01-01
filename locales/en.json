@@ -139,6 +139,7 @@
   "always_hint": "Answers faster, uses about 1.5 GB of memory",
   "autostart": "Start with Windows",
   "autostart_mac": "Start at login",
+  "tray_note_mac": "Closing this window keeps Jarvis listening in the menu bar.",
   "version": "Version {v}",
   "latest": "You have the latest version",
   "look": "Check for updates",

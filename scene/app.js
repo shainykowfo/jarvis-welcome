@@ -35,7 +35,7 @@ function open() {
 ipcMain.handle('state', async () => { const s = await call('GET', 'state'); if (!s) listener(); return s; });
 ipcMain.handle('cmd', (e, m) => call('POST', 'cmd', m));
 const words = l => JSON.parse(fs.readFileSync(path.join(RES, 'locales', (['de', 'ru'].includes(l) ? l : 'en') + '.json'), 'utf8'));
-ipcMain.handle('texts', (e, l) => { const t = words(l).window; return MAC ? { ...t, autostart: t.autostart_mac } : t; });
+ipcMain.handle('texts', (e, l) => { const t = words(l).window; return MAC ? { ...t, autostart: t.autostart_mac, tray_note: t.tray_note_mac } : t; });
 ipcMain.handle('update', update); ipcMain.handle('install', install);
 
 /* On a Mac this app stays in the menu bar and keeps the listener: the microphone permission belongs to it. */

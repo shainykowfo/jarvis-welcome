@@ -15,5 +15,5 @@ ask -d '{"do":"cities","q":"Nuremberg"}' "http://127.0.0.1:$PORT/cmd"
 ask -d '{"do":"set","key":"autostart","value":true}' "http://127.0.0.1:$PORT/cmd"; plutil -lint ~/Library/LaunchAgents/io.github.shainykowfo.jarvis-welcome.plist
 ask -d '{"do":"play"}' "http://127.0.0.1:$PORT/cmd"
 for i in 1 2 3 4 5 6; do sleep 4; screencapture -x "smoke/scene-$i.png"; cat "$RUN/session/scene.json" || true; echo; done
-osascript -e 'quit app "Jarvis Welcome"' || pkill -f "MacOS/Jarvis Welcome" || true
+pkill -TERM -f "MacOS/Jarvis Welcome --smoke"       # the app itself, not the scene, which has the same name
 sleep 4; ! pgrep -fl "listener/listener" || { echo "the listener stayed after quitting"; exit 1; }

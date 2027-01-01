@@ -38,7 +38,7 @@ Click the tray icon (the menu bar icon on a Mac) to open it. The reactor moves w
 
 **Windows.** Run `Jarvis-Welcome-Setup-….exe` from [Releases](https://github.com/shainykowfo/jarvis-welcome/releases/latest). It installs for your user only and needs no administrator rights. The installer is not code-signed, so SmartScreen may warn you: **More info → Run anyway**.
 
-**Mac.** Take `…-macos-arm64.dmg` for an M-series Mac or `…-macos-x64.dmg` for an Intel one, and drag the app to Applications. It is not signed with a paid Apple certificate, so the first start is blocked: open **System Settings → Privacy & Security**, scroll down and press **Open Anyway**. Then allow the microphone. A Mac with a closed lid sleeps and cannot hear you.
+**Mac.** Take `…-macos-arm64.dmg` for an M-series Mac or `…-macos-x64.dmg` for an Intel one (built and started on a test machine, but the scene itself has not been seen on Intel yet), and drag the app to Applications. It is not signed with a paid Apple certificate, so the first start is blocked: open **System Settings → Privacy & Security**, scroll down and press **Open Anyway**. Then allow the microphone. A Mac with a closed lid sleeps and cannot hear you.
 
 On the first start, press **Download** in the window. The speech model is 490 MB, comes from the official sherpa-onnx release and is checked before use.
 

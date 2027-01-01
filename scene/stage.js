@@ -12,6 +12,8 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
 const read = f => { try { return JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')); } catch (e) { return null; } };
 const phase = p => { try { fs.writeFileSync(path.join(DIR, 'scene.json'), JSON.stringify({ phase: p, at: Date.now() })); } catch (e) { /* the folder is gone */ } };
+// macOS keeps windows below the menu bar and on one desktop unless told otherwise
+const MAC = process.platform === 'darwin', over = w => { w.setAlwaysOnTop(true, 'screen-saver'); if (MAC) w.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true }); };
 const wins = []; let fadeT = 0, ending = false, gone = false; const ready = new Set(), STANDBY = process.argv.includes('--standby');
 const all = (ch, d) => wins.forEach(w => { if (!w.isDestroyed()) w.webContents.send(ch, d); });
 const quit = () => { app.quit(); setTimeout(() => app.exit(0), 1500); };
@@ -38,7 +40,7 @@ ipcMain.on('phase', (e, p) => {
 let list = [];
 function go() {                                           // the phrase was said
   if (gone || ready.size < wins.length) return; const s = read('session.json'); if (!s) return quit(); gone = true;
-  if (!SHOTS) { wins.forEach((w, i) => { w.showInactive(); w.setBounds(list[i].bounds); w.setAlwaysOnTop(true, 'screen-saver'); }); globalShortcut.register('Escape', () => all('skip')); setTimeout(quit, 120000); }   // a safety net: no scene lives longer than two minutes
+  if (!SHOTS) { wins.forEach((w, i) => { w.showInactive(); w.setBounds(list[i].bounds); over(w); }); globalShortcut.register('Escape', () => all('skip')); setTimeout(quit, 120000); }   // a safety net: no scene lives longer than two minutes
   all('go', s); phase('shown'); if (s.yt) { if (!tube.w || tube.w.isDestroyed() || tube.bad) tube(s.yt); else tube.wake(); }
   setInterval(() => {
     if (!ending && read('stop.json')) { ending = true; all('skip'); }
@@ -59,7 +61,7 @@ function tube(y) {
     if (SHOTS || arg('mute')) w.webContents.setAudioMuted(true); w.setMenu(null); w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     w.webContents.on('console-message', ev => { if (SHOTS && /^yt-/.test(ev.message)) console.log(ev.message, Date.now() - tube.t0, 'ms'); if (/^yt-/.test(ev.message)) try { fs.appendFileSync(path.join(DIR, 'song.log'), `${new Date().toLocaleTimeString('en-GB')} ${ev.message}\n`); } catch (x) { /* no folder */ } if (/^yt-error/.test(ev.message)) tube.bad = true; if (ev.message === 'yt-playing') { all('yt', 1); tube.show(); } });
     // the window is visible to Windows (transparent) before the music: a hidden page may not start playing after a dark screen
-    tube.wake = () => { if (!SHOTS && !w.isDestroyed()) { w.setOpacity(0); w.showInactive(); w.setAlwaysOnTop(true, 'screen-saver'); } };
+    tube.wake = () => { if (!SHOTS && !w.isDestroyed()) { w.setOpacity(0); w.showInactive(); over(w); } };
     tube.show = () => { if (SHOTS || !gone || fadeT || w.isDestroyed() || tube.lit) return; tube.lit = true; let o = 0; const t = setInterval(() => { o += .08; if (w.isDestroyed() || o > 1.05) return clearInterval(t); w.setOpacity(Math.min(1, o)); }, 40); };
     if (gone) tube.wake();
     tube.t0 = Date.now(); w.loadURL(`http://localhost:${srv.address().port}/`);
@@ -77,14 +79,15 @@ async function shots() {
 app.on('window-all-closed', quit);
 if (SHOTS) setTimeout(() => { console.log('too slow, ready:', [...ready]); app.exit(1); }, (Math.max(...(arg('sec') || '12').split(',').map(x => x[0] === 'e' ? 45 : +x)) + 22) * 1000);
 app.whenReady().then(() => {
+  if (MAC) app.dock.hide();
   list = screen.getAllDisplays();
   if (SHOTS) list = [{ bounds: { x: 0, y: 0, width: 2560, height: 1080 } }, { bounds: { x: 0, y: 0, width: 1536, height: 864 } }].slice(0, arg('solo') ? 1 : 2);
   list = list.slice().sort((a, b) => b.bounds.width * b.bounds.height - a.bounds.width * a.bounds.height);
   if (SHOTS && arg('solo')) list = [{ bounds: { x: 0, y: 0, width: 1536, height: 864 } }];
   list.forEach((d, i) => {
-    const w = new BrowserWindow({ ...d.bounds, show: false, frame: false, transparent: true, resizable: false, movable: false, skipTaskbar: true, focusable: !!SHOTS, hasShadow: false, backgroundColor: '#00000000', title: 'Jarvis Welcome',
+    const w = new BrowserWindow({ ...d.bounds, show: false, frame: false, transparent: true, resizable: false, movable: false, skipTaskbar: true, focusable: !!SHOTS, hasShadow: false, enableLargerThanScreen: true, roundedCorners: false, backgroundColor: '#00000000', title: 'Jarvis Welcome',
       webPreferences: { preload: path.join(__dirname, 'preload.js'), backgroundThrottling: false, offscreen: !!SHOTS } });
-    w.setMenu(null); w.setAlwaysOnTop(true, 'screen-saver'); w.setBounds(d.bounds); wins.push(w);
+    w.setMenu(null); over(w); w.setBounds(d.bounds); wins.push(w);
     if (SHOTS) w.webContents.setAudioMuted(true);
     w.webContents.on('console-message', ev => { if (ev.level === 'error' || SHOTS) console.log('[' + i + ']', ev.message); });
     w.webContents.on('render-process-gone', (e, d) => { console.log('page crashed', i, d.reason); quit(); });

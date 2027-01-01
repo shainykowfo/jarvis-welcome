@@ -1,4 +1,5 @@
 'use strict';
+if (/^Mac/.test(navigator.platform)) document.documentElement.classList.add('mac');
 const $ = q => document.querySelector(q), all = q => [...document.querySelectorAll(q)];
 let L = {}, S = null, lang = '', misses = 0, upd = { step: 'look' };
 const T = (k, v = {}) => (L[k] ?? k).replace(/\{(\w+)\}/g, (m, n) => v[n] ?? m);
@@ -43,7 +44,7 @@ document.addEventListener('mousedown', e => { if (!e.target.closest('.pick')) $(
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#found').hidden = true; document.activeElement.blur(); } });
 $('#song').addEventListener('change', async () => { const v = $('#song').value.trim(), r = await send({ do: 'set', key: 'youtube', value: v || null }); $('#songnote').textContent = T(!v ? 'song_hint' : r && r.ok ? 'song_ok' : 'song_bad'); });
 $('#upd').onclick = async () => {
-  if (upd.step === 'update') { const v = upd.v; upd = { step: 'updating', p: 0 }; J.progress(p => { if (upd.step === 'updating') upd.p = p; }); await J.update(); const r = await J.install(); upd = r.ok ? { step: 'installing' } : { step: 'update_error', v }; return; }
+  if (upd.step === 'update') { const v = upd.v; upd = { step: 'updating', p: 0 }; J.progress(p => { if (upd.step === 'updating') upd.p = p; }); await J.update(); const r = await J.install(); upd = r.page ? { step: 'update', v } : r.ok ? { step: 'installing' } : { step: 'update_error', v }; return; }
   upd = { step: 'looking' }; const r = await J.update(); upd = r.dev ? { step: 'dev' } : r.error ? { step: 'update_error', at: Date.now() } : r.version ? { step: 'update', v: r.version } : { step: 'latest', at: Date.now() };
 };
 

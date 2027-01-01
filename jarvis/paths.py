@@ -1,10 +1,10 @@
 """Where things live. Source checkout and installed app share the same layout below `RES`."""
 import json, os, pathlib, sys, time
 
-FROZEN = getattr(sys, "frozen", False)
+FROZEN, MAC = getattr(sys, "frozen", False), sys.platform == "darwin"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RES = pathlib.Path(sys.executable).resolve().parent.parent if FROZEN else ROOT        # resources/listener/listener.exe → resources
-DATA = pathlib.Path(os.environ.get("JW_DATA") or pathlib.Path(os.environ["APPDATA"]) / "Jarvis Welcome")
+DATA = pathlib.Path(os.environ.get("JW_DATA") or (pathlib.Path.home() / "Library/Application Support" if MAC else pathlib.Path(os.environ["APPDATA"])) / "Jarvis Welcome")
 MODELS = pathlib.Path(os.environ.get("JW_MODELS") or DATA / "models")
 RUN = DATA / "runtime"; SESSION = RUN / "session"; CONTROL = RUN / "control.json"
 VOICE = RES / "voice"; ASSETS = RES / "sounds" if FROZEN else ROOT / "scene/assets"
@@ -13,8 +13,8 @@ for d in (MODELS, SESSION): d.mkdir(parents=True, exist_ok=True)
 
 def app_command():
     """How to start the Electron half (window or scene)."""
-    if FROZEN: return [str(RES.parent / "Jarvis Welcome.exe")]
-    return [str(ROOT / "node_modules/electron/dist/electron.exe"), str(ROOT)]
+    if FROZEN: return [str(RES.parent / ("MacOS/Jarvis Welcome" if MAC else "Jarvis Welcome.exe"))]
+    return [str(ROOT / "node_modules/electron/dist" / ("Electron.app/Contents/MacOS/Electron" if MAC else "electron.exe")), str(ROOT)]
 
 
 def load(p, d):

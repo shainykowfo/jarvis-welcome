@@ -13,6 +13,7 @@
   "scripts": {
     "bundle": "esbuild scene/src/scene.mjs --bundle --minify --format=iife --outfile=scene/bundle.js",
     "listener": "pyinstaller --noconfirm --distpath build/listener --workpath build/pyi tools/listener.spec",
+    "dist:mac": "npm run bundle && npm run listener && npm run version_file && electron-builder --mac --publish never",
     "dist": "npm run bundle && npm run listener && npm run version_file && electron-builder --win --publish never",
     "test": "python -X utf8 -m unittest discover -s tests -p \"test_*.py\" && node tests/locales.test.mjs",
     "version_file": "node -p \"JSON.stringify({version:require('./package.json').version})\" > build/version.json"

@@ -18,6 +18,17 @@ extraResources:
 win:
   target: [{ target: nsis, arch: [x64] }]
   icon: scene/assets/jarvis.ico
+mac:
+  target: [dmg]
+  icon: tools/icon.png
+  category: public.app-category.entertainment
+  identity: "-"
+  hardenedRuntime: false
+  minimumSystemVersion: "13.0"
+  artifactName: Jarvis-Welcome-${version}-macos-${arch}.${ext}
+  extendInfo:
+    LSUIElement: true
+    NSMicrophoneUsageDescription: Jarvis Welcome listens for two claps and the phrase. The sound stays on this Mac.
 nsis:
   oneClick: false
   perMachine: false

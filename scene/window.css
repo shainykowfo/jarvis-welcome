@@ -31,3 +31,4 @@ input{font:inherit;font-variation-settings:inherit;color:var(--text);background:
 #songrow.off{opacity:.4;pointer-events:none}
 footer{margin-top:auto;padding-top:16px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;color:var(--ember);font-size:13px}footer p{width:100%}#upd{-webkit-app-region:no-drag;line-height:1;padding:7px 12px;border-radius:4px;background:var(--line);color:var(--gold)}#upd:hover{color:var(--text)}#upd.new{background:var(--gold);color:#1a0d02;font-weight:480}#upd.new:hover{background:#ffc887}#upd:disabled{background:none;color:var(--ember);cursor:default}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.mac #bar{padding-left:84px}

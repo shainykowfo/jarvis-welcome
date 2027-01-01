@@ -1,46 +1,23 @@
 """Jarvis Welcome listener: hears two claps and the phrase, wakes the screens, runs the scene. Lives in the tray.
 python -m jarvis.main            listen
 python -m jarvis.main --window   listen and open the window"""
-import ctypes, datetime as dt, json, logging, logging.handlers, os, pathlib, queue, subprocess, sys, threading, time, urllib.request, winreg, winsound
-from ctypes import wintypes as w
-from . import brain, calls, control, models, screens
+import datetime as dt, json, logging, logging.handlers, os, pathlib, queue, subprocess, sys, threading, time, urllib.request
+from . import brain, calls, control, models
+from .paths import MAC
+if MAC: from .mac import screens, system
+else: from .win import screens, system
 from .config import CFG, change, t
 from .paths import ASSETS, CONTROL, FROZEN, ROOT, RUN, SESSION, app_command, load, save, version
 
 lg = logging.getLogger("jarvis"); lg.setLevel(logging.INFO)
 _h = logging.handlers.RotatingFileHandler(RUN / "jarvis.log", maxBytes=300_000, backupCount=1, encoding="utf8"); _h.setFormatter(logging.Formatter("%(asctime)s %(message)s", "%d.%m %H:%M:%S")); lg.addHandler(_h)
 def log(*a): lg.info(" ".join(map(str, a)))
-u, k = ctypes.WinDLL("user32"), ctypes.WinDLL("kernel32", use_last_error=True)
-NOWIN = 0x08000000
+
+autostart, idle_min, locked, kill = system.autostart, system.idle_min, system.locked, system.kill
 
 
 # ── the computer ───────────────────────────────────────────────────────────────────────────────
-class LII(ctypes.Structure): _fields_ = [("cb", w.UINT), ("t", w.DWORD)]
-def idle_min():
-    i = LII(8, 0); u.GetLastInputInfo(ctypes.byref(i)); return ((k.GetTickCount() - i.t) & 0xFFFFFFFF) // 60000
-def locked():
-    u.OpenInputDesktop.restype = w.HANDLE; d = u.OpenInputDesktop(0, False, 1)
-    if not d: return True
-    b = ctypes.create_unicode_buffer(64); n = w.DWORD(); u.GetUserObjectInformationW(w.HANDLE(d), 2, b, 128, ctypes.byref(n)); u.CloseDesktop(w.HANDLE(d)); return b.value.lower() != "default"
-
-
-RUNKEY, RUNNAME = r"Software\Microsoft\Windows\CurrentVersion\Run", "Jarvis Welcome"
-def autostart(on=None):
-    """Start with Windows: read, or switch on and off."""
-    with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, RUNKEY, 0, winreg.KEY_READ | winreg.KEY_WRITE) as key:
-        if on is None:
-            try: winreg.QueryValueEx(key, RUNNAME); return True
-            except OSError: return False
-        if on: winreg.SetValueEx(key, RUNNAME, 0, winreg.REG_SZ, f'"{sys.executable}"' if FROZEN else f'"{pathlib.Path(sys.executable).with_name("pythonw.exe")}" "{ROOT / "listen.pyw"}"')
-        else:
-            try: winreg.DeleteValue(key, RUNNAME)
-            except OSError: pass
-    return on
-
-
-def electron(*args): return subprocess.Popen([*app_command(), *args], env={a: b for a, b in os.environ.items() if a != "ELECTRON_RUN_AS_NODE"}, creationflags=NOWIN, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-def kill(p):
-    if p and p.poll() is None: subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True, creationflags=NOWIN)
+def electron(*args): return subprocess.Popen([*app_command(), *args], env={a: b for a, b in os.environ.items() if a != "ELECTRON_RUN_AS_NODE"}, creationflags=system.NOWIN, start_new_session=MAC, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 def window(): electron("--window")
 
 
@@ -72,7 +49,7 @@ class Stage:
             if self.alive():
                 if self.phase() == "ready": self.bad = 0
                 elif now - self.born > 30: self.bad += 1; self.next = now + min(900, 15 * 2 ** self.bad); log("the scene did not get ready, restarting", self.bad); kill(self.p)
-            elif now >= self.next and brain.memory().avail >> 20 > 700: self.next = now + 5; self.start()
+            elif now >= self.next and brain.memory().available >> 20 > 700: self.next = now + 5; self.start()
     def show(self, data):
         with self.lock:
             hot = self.alive() and self.phase() == "ready"
@@ -87,7 +64,7 @@ class Stage:
 stage = Stage()
 
 
-def chime(): winsound.PlaySound(str(ASSETS / "chime.wav"), winsound.SND_FILENAME | winsound.SND_ASYNC)
+def chime(): system.chime(ASSETS / "chime.wav")
 def say(clip):
     if not clip or not clip["file"]: return
     import sounddevice as sd, soundfile as sf
@@ -118,13 +95,13 @@ def scene(sound=True):
             time.sleep(.1)
         kill(p); log("done, frames:", load(SESSION / "stats.json", {}))
     except Exception: lg.exception("scene")
-    finally: k.SetThreadExecutionState(0x80000000); time.sleep(1.); stage.next = time.time() + 3; busy.clear()
+    finally: system.rest(); time.sleep(1.); stage.next = time.time() + 3; busy.clear()
 def show(**kw): threading.Thread(target=scene, kwargs=kw, daemon=True).start()
 
 
 # ── the microphone ─────────────────────────────────────────────────────────────────────────────
 class Ear(threading.Thread):
-    """Two ears on one microphone: the usual Windows sound and the raw one, without noise suppression that swallows a voice from the door."""
+    """Two ears on one microphone: the usual Windows sound and the raw one (macOS gives one, unprocessed), without noise suppression that swallows a voice from the door."""
     def __init__(self): super().__init__(daemon=True); self.q = queue.Queue(maxsize=240); self.paused = False; self.ok = False; self.s = []; self.level = 0.; self.claps = 0.; self.heard = 0.; self.blocked = ""; self.reader = None
     def put(self, n, b, level=None):
         if level is not None: self.level = max(level, self.level * .8)
@@ -160,7 +137,7 @@ class Ear(threading.Thread):
     def clapped(self): self.claps = time.time(); self.warm(); stage.claps()
     def run(self):
         from .wake import Reader, Wake
-        try: me = ctypes.c_void_p(-1); k.SetPriorityClass(me, 0x8000); st = (ctypes.c_ulong * 3)(1, 1, 0); k.SetProcessInformation(me, 4, ctypes.byref(st), ctypes.sizeof(st))        # no Windows power throttling for a program without a window
+        try: system.full_speed()
         except Exception: pass
         self.reader = Reader(models.FOLDER); wk = Wake(self.reader, pathlib.Path(__file__).with_name("silero_vad.onnx"), log if "--debug" in sys.argv else lambda *a: None); wk.on_claps = self.clapped; said = False; own = {os.getpid()}; loaded = 0.
         while True:
@@ -260,10 +237,17 @@ def tray():
     icon.run()
 
 
+def host():
+    """On a Mac the menu bar icon and the microphone permission belong to the app, and the listener lives as long as the app does."""
+    while os.getppid() == host.app: time.sleep(1)
+    leave()
+host.app = os.getppid()
+
+
 def main():
-    k.CreateMutexW.restype = w.HANDLE; main.lock = k.CreateMutexW(None, False, "Local\\" + os.environ.get("JW_MUTEX", "JarvisWelcomeApp")); second = ctypes.get_last_error() == 183
-    if second: return "--window" in sys.argv and window()
+    if not system.first(): return not MAC and "--window" in sys.argv and window()
     log("start", version()); screens.watch(); control.serve(state, command); ear.start(); threading.Thread(target=background, daemon=True).start()
+    if MAC: return host()
     if "--window" in sys.argv: window()
     tray()
 if __name__ == "__main__": main()

@@ -138,6 +138,7 @@
   "always": "Always ready",
   "always_hint": "Answers faster, uses about 1.5 GB of memory",
   "autostart": "Start with Windows",
+  "autostart_mac": "Start at login",
   "version": "Version {v}",
   "latest": "You have the latest version",
   "look": "Check for updates",

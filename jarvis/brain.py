@@ -1,7 +1,8 @@
 """What the scene shows and says. Leaves this computer: the city's coordinates (weather) and plain requests to public news feeds."""
-import concurrent.futures as cf, ctypes, datetime as dt, hashlib, html, json, random, re, subprocess, time, urllib.parse, urllib.request
+import concurrent.futures as cf, datetime as dt, hashlib, html, json, random, re, subprocess, time, urllib.parse, urllib.request
+import psutil
 from .config import CFG, texts
-from .paths import RUN, VOICE, load
+from .paths import MAC, RUN, VOICE, load
 
 STATE = RUN / "state.json"
 vid = lambda t: hashlib.sha1(t.encode()).hexdigest()[:12]
@@ -37,14 +38,12 @@ def titles(xml):
     return out
 
 
-class MEM(ctypes.Structure): _fields_ = [("n", ctypes.c_ulong), ("load", ctypes.c_ulong)] + [(x, ctypes.c_ulonglong) for x in ("tot", "avail", "tp", "ap", "tv", "av", "ae")]
 def memory():
-    m = MEM(); m.n = ctypes.sizeof(m); ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m)); return m
+    return psutil.virtual_memory()
 def system():
-    k = ctypes.windll.kernel32; k.GetTickCount64.restype = ctypes.c_ulonglong
-    try: g = int(subprocess.run(["nvidia-smi", "--query-gpu=temperature.gpu", "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=4, creationflags=0x08000000).stdout.split()[0])
+    try: g = None if MAC else int(subprocess.run(["nvidia-smi", "--query-gpu=temperature.gpu", "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=4, creationflags=0x08000000).stdout.split()[0])
     except (OSError, subprocess.SubprocessError, ValueError, IndexError): g = None
-    return {"gpu": g, "ram": memory().load, "up": int(k.GetTickCount64() // 60000)}
+    return {"gpu": g, "ram": round(memory().percent), "up": int((time.time() - psutil.boot_time()) // 60)}
 
 
 CACHE = {}

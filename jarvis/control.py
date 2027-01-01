@@ -18,7 +18,9 @@ def serve(state, command):
             if secrets.compare_digest(self.headers.get("X-Token", ""), token): return True
             self.reply({"error": "token"}, 403); return False
         def do_GET(self):
-            if self.allowed(): seen[0] = time.time(); self.reply(state())
+            if not self.allowed(): return
+            if self.path != "/peek": seen[0] = time.time()       # the menu bar icon looks too, but nobody is at the window then
+            self.reply(state())
         def do_POST(self):
             if not self.allowed(): return
             try: r = command(json.loads(self.rfile.read(min(20000, int(self.headers.get("Content-Length", 0))))))
